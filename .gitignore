@@ -1,0 +1,11 @@
+.DS_Store
+/.build
+/Packages
+xcuserdata/
+DerivedData/
+.swiftpm/
+.netrc
+Package.resolved
+
+# Notes kept out of the package
+CONTRAST-AND-COMPOSITING.md
