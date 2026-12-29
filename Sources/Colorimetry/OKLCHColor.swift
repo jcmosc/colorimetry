@@ -6,20 +6,26 @@ import Glibc
 import Musl
 #endif
 
-/// A color in the OkLCh color space, the polar form of Oklab.
+/// A color in the OkLCh color space.
+///
+/// OkLCh describes a color by its perceived lightness, chroma, and hue. It's the polar form of the Oklab color space.
+/// Both color spaces are specified in [CSS Color 4](https://www.w3.org/TR/css-color-4/#ok-lab).
 public struct OKLCHColor: Hashable, Sendable {
-    /// The perceived lightness, from 0 for black to 1 for white.
+    /// The perceived lightness of the color, from `0` for black to `1` for white.
     public var lightness: Double
 
-    /// The chroma, from 0 for an achromatic color.
+    /// The chroma of the color.
+    ///
+    /// A value of `0` represents an achromatic color, such as gray. Larger values represent more vivid colors.
     public var chroma: Double
 
-    /// The hue angle, in degrees from 0 up to 360.
+    /// The hue angle of the color, in degrees.
     ///
-    /// The hue is powerless when the chroma is 0, and conversions into OkLCh give a powerless hue as 0.
+    /// The angle ranges from `0` up to, but not including, `360`. It applies to colors with a chroma greater than `0`.
+    /// When you convert an achromatic color to OkLCh, its hue is `0`.
     public var hue: Double
 
-    /// Creates a color from its components.
+    /// Creates a color from lightness, chroma, and hue component values.
     public init(lightness: Double, chroma: Double, hue: Double) {
         self.lightness = lightness
         self.chroma = chroma
@@ -28,12 +34,12 @@ public struct OKLCHColor: Hashable, Sendable {
 }
 
 extension OKLCHColor {
-    /// Creates a color from `color`.
+    /// Creates an OkLCh color from an sRGB color.
     public init(_ color: SRGBColor) {
         self.init(linearLight: color.linearLightComponents, in: .sRGB)
     }
 
-    /// Creates a color from `color`.
+    /// Creates an OkLCh color from a Display P3 color.
     public init(_ color: DisplayP3Color) {
         self.init(linearLight: color.linearLightComponents, in: .displayP3)
     }
@@ -75,16 +81,5 @@ extension OKLCHColor {
         let medium = pow(cubeRootMedium, 3)
         let short = pow(cubeRootShort, 3)
         return Matrix.lmsToXYZ * (long, medium, short)
-    }
-
-    /// The color difference ΔEOK between two colors.
-    ///
-    /// https://www.w3.org/TR/css-color-4/#color-difference-OK
-    func deltaEOK(from other: OKLCHColor) -> Double {
-        let (lightness, a, b) = oklab
-        let (otherLightness, otherA, otherB) = other.oklab
-        let differences = (lightness - otherLightness, a - otherA, b - otherB)
-        return (differences.0 * differences.0 + differences.1 * differences.1 + differences.2 * differences.2)
-            .squareRoot()
     }
 }

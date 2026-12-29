@@ -1,12 +1,14 @@
-/// A range of colors that a display can show.
+/// The range of colors that a display can show.
 public enum ColorGamut: Hashable, Sendable, CaseIterable {
     /// The sRGB gamut.
     case sRGB
 
-    /// The Display P3 gamut, which contains sRGB.
+    /// The Display P3 gamut.
+    ///
+    /// This gamut contains all of the colors in the sRGB gamut.
     case displayP3
 
-    /// Whether `color` is in gamut.
+    /// Returns a Boolean value that indicates whether the gamut contains a color.
     public func contains(_ color: OKLCHColor) -> Bool {
         let (linearLightRed, linearLightGreen, linearLightBlue) = linearLightComponents(of: color)
         return [linearLightRed, linearLightGreen, linearLightBlue].allSatisfy { $0 >= -1e-6 && $0 <= 1 + 1e-6 }
@@ -49,15 +51,14 @@ extension ColorGamut {
             return clippedLinearLightComponents(of: color)
         }
 
-        let justNoticeableDifference = 0.02
         let epsilon = 0.0001
-        func clippedDeltaEOK(_ clipped: (Double, Double, Double), from color: OKLCHColor) -> Double {
-            OKLCHColor(linearLight: clipped, in: self).deltaEOK(from: color)
+        func clippedDifference(_ clipped: (Double, Double, Double), from color: OKLCHColor) -> OKLabColorDifference {
+            OKLCHColor(linearLight: clipped, in: self).oklabDifference(from: color)
         }
 
         var current = color
         var clipped = clippedLinearLightComponents(of: current)
-        if clippedDeltaEOK(clipped, from: current) < justNoticeableDifference {
+        if clippedDifference(clipped, from: current) < .justNoticeable {
             return clipped
         }
 
@@ -72,9 +73,9 @@ extension ColorGamut {
                 continue
             }
             clipped = clippedLinearLightComponents(of: current)
-            let deltaEOK = clippedDeltaEOK(clipped, from: current)
-            if deltaEOK < justNoticeableDifference {
-                if justNoticeableDifference - deltaEOK < epsilon {
+            let difference = clippedDifference(clipped, from: current)
+            if difference < .justNoticeable {
+                if OKLabColorDifference.justNoticeable.value - difference.value < epsilon {
                     return clipped
                 }
                 minimumIsInGamut = false

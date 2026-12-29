@@ -1,10 +1,17 @@
-/// A color in the Display P3 color space, with gamma-encoded components from 0 to 1.
+/// A color in the Display P3 color space.
+///
+/// The red, green, and blue components are gamma encoded, and range from `0` to `1`.
 public struct DisplayP3Color: Hashable, Sendable {
+    /// The amount of red in the color.
     public var red: Double
+
+    /// The amount of green in the color.
     public var green: Double
+
+    /// The amount of blue in the color.
     public var blue: Double
 
-    /// Creates a color from its components.
+    /// Creates a color from red, green, and blue component values.
     public init(red: Double, green: Double, blue: Double) {
         self.red = red
         self.green = green
@@ -13,12 +20,17 @@ public struct DisplayP3Color: Hashable, Sendable {
 }
 
 extension DisplayP3Color {
-    /// Creates a color from `color`, gamut mapped to Display P3.
+    /// Creates a Display P3 color from an OkLCh color, mapping it into the Display P3 gamut.
+    ///
+    /// If the color is outside the Display P3 gamut, this initializer reduces its chroma to bring it into gamut. To
+    /// clip the color's components instead, use ``init(clipping:)``.
     public init(_ color: OKLCHColor) {
         self.init(linearLight: ColorGamut.displayP3.gamutMappedLinearLightComponents(of: color))
     }
 
-    /// Creates a color from `color`, with each component clipped to the Display P3 gamut.
+    /// Creates a Display P3 color from an OkLCh color, clipping each component to the Display P3 gamut.
+    ///
+    /// To preserve the lightness and hue of a color that's outside the gamut more closely, use ``init(_:)`` instead.
     public init(clipping color: OKLCHColor) {
         self.init(linearLight: ColorGamut.displayP3.clippedLinearLightComponents(of: color))
     }

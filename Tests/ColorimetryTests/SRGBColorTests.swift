@@ -39,4 +39,14 @@ struct SRGBColorTests {
         #expect([color.red, color.green, color.blue].contains(0))
         #expect([color.red, color.green, color.blue].contains { abs($0 - 1) < 1e-12 })
     }
+
+    @Test
+    func contrastRatioIsFromOneToTwentyOneInEitherOrder() {
+        let white = SRGBColor(red: 1, green: 1, blue: 1)
+        let black = SRGBColor(red: 0, green: 0, blue: 0)
+
+        #expect(abs(white.wcagContrastRatio(with: white).value - 1) < 1e-9)
+        #expect(abs(white.wcagContrastRatio(with: black).value - 21) < 1e-9)
+        #expect(black.wcagContrastRatio(with: white) == white.wcagContrastRatio(with: black))
+    }
 }
