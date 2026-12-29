@@ -1,12 +1,14 @@
-/// A range of colors that a display can show.
+/// The range of colors that a display can show.
 public enum ColorGamut: Hashable, Sendable, CaseIterable {
     /// The sRGB gamut.
     case sRGB
 
-    /// The Display P3 gamut, which contains sRGB.
+    /// The Display P3 gamut.
+    ///
+    /// This gamut contains all of the colors in the sRGB gamut.
     case displayP3
 
-    /// Whether `color` is in gamut.
+    /// Returns a Boolean value that indicates whether the gamut contains a color.
     public func contains(_ color: OKLCHColor) -> Bool {
         let (linearLightRed, linearLightGreen, linearLightBlue) = linearLightComponents(of: color)
         return [linearLightRed, linearLightGreen, linearLightBlue].allSatisfy { $0 >= -1e-6 && $0 <= 1 + 1e-6 }
