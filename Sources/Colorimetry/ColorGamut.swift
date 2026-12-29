@@ -51,15 +51,14 @@ extension ColorGamut {
             return clippedLinearLightComponents(of: color)
         }
 
-        let justNoticeableDifference = 0.02
         let epsilon = 0.0001
-        func clippedDeltaEOK(_ clipped: (Double, Double, Double), from color: OKLCHColor) -> Double {
-            OKLCHColor(linearLight: clipped, in: self).deltaEOK(from: color)
+        func clippedDifference(_ clipped: (Double, Double, Double), from color: OKLCHColor) -> OKLabColorDifference {
+            OKLCHColor(linearLight: clipped, in: self).oklabDifference(from: color)
         }
 
         var current = color
         var clipped = clippedLinearLightComponents(of: current)
-        if clippedDeltaEOK(clipped, from: current) < justNoticeableDifference {
+        if clippedDifference(clipped, from: current) < .justNoticeable {
             return clipped
         }
 
@@ -74,9 +73,9 @@ extension ColorGamut {
                 continue
             }
             clipped = clippedLinearLightComponents(of: current)
-            let deltaEOK = clippedDeltaEOK(clipped, from: current)
-            if deltaEOK < justNoticeableDifference {
-                if justNoticeableDifference - deltaEOK < epsilon {
+            let difference = clippedDifference(clipped, from: current)
+            if difference < .justNoticeable {
+                if OKLabColorDifference.justNoticeable.value - difference.value < epsilon {
                     return clipped
                 }
                 minimumIsInGamut = false

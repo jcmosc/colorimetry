@@ -1,6 +1,7 @@
 # ``Colorimetry``
 
-Represent colors in perceptual and display color spaces, convert between them, and measure their luminance.
+Represent colors in perceptual and display color spaces, convert between them, and measure their difference and
+luminance.
 
 ## Overview
 
@@ -33,6 +34,12 @@ Convert a color with a chroma that's too large for the gamut, and gamut mapping 
 
 Conversions and gamut mapping produce the same results as [CSS Color 4](https://www.w3.org/TR/css-color-4/).
 
+### Measure color difference
+
+To measure how different two colors look, use ``OKLCHColor/oklabDifference(from:)``. This method returns the distance
+between the colors in the Oklab color space, known as ΔE OK. To make sure that an observer can tell two colors apart,
+choose colors with a difference of at least ``OKLabColorDifference/justNoticeable``.
+
 ### Measure luminance
 
 Relative luminance is the luminance of a color relative to the luminance of white. It ranges from `0` for black to `1`
@@ -50,3 +57,7 @@ the relative luminance of two colors to calculate the contrast ratio between the
 ### Gamuts
 
 - ``ColorGamut``
+
+### Measurements
+
+- ``OKLabColorDifference``

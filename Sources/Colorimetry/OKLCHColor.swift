@@ -82,15 +82,4 @@ extension OKLCHColor {
         let short = pow(cubeRootShort, 3)
         return Matrix.lmsToXYZ * (long, medium, short)
     }
-
-    /// The color difference ΔEOK between two colors.
-    ///
-    /// https://www.w3.org/TR/css-color-4/#color-difference-OK
-    func deltaEOK(from other: OKLCHColor) -> Double {
-        let (lightness, a, b) = oklab
-        let (otherLightness, otherA, otherB) = other.oklab
-        let differences = (lightness - otherLightness, a - otherA, b - otherB)
-        return (differences.0 * differences.0 + differences.1 * differences.1 + differences.2 * differences.2)
-            .squareRoot()
-    }
 }

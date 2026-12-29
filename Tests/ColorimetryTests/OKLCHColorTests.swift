@@ -16,4 +16,20 @@ struct OKLCHColorTests {
 
         #expect(color.hue >= 0 && color.hue < 360)
     }
+
+    @Test
+    func differenceIsTheDistanceInOklab() {
+        let color = OKLCHColor(lightness: 0.5, chroma: 0.3, hue: 0)
+        let other = OKLCHColor(lightness: 0.5, chroma: 0.4, hue: 90)
+
+        #expect(abs(color.oklabDifference(from: other).value - 0.5) < 1e-9)
+    }
+
+    @Test
+    func differenceIgnoresAPowerlessHue() {
+        let color = OKLCHColor(lightness: 0.5, chroma: 0, hue: 0)
+        let other = OKLCHColor(lightness: 0.7, chroma: 0, hue: 180)
+
+        #expect(abs(color.oklabDifference(from: other).value - 0.2) < 1e-9)
+    }
 }
