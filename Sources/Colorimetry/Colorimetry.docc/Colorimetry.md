@@ -1,7 +1,7 @@
 # ``Colorimetry``
 
-Represent colors in perceptual and display color spaces, convert between them, and measure their difference and
-luminance.
+Represent colors in perceptual and display color spaces, convert between them, and measure their difference,
+luminance, and contrast.
 
 ## Overview
 
@@ -40,11 +40,16 @@ To measure how different two colors look, use ``OKLCHColor/oklabDifference(from:
 between the colors in the Oklab color space, known as ΔE OK. To make sure that an observer can tell two colors apart,
 choose colors with a difference of at least ``OKLabColorDifference/justNoticeable``.
 
-### Measure luminance
+### Measure luminance and contrast
 
 Relative luminance is the luminance of a color relative to the luminance of white. It ranges from `0` for black to `1`
 for white. To get this value, use ``SRGBColor/relativeLuminance``. The Web Content Accessibility Guidelines (WCAG) use
 the relative luminance of two colors to calculate the contrast ratio between them.
+
+To calculate the contrast ratio, use ``SRGBColor/wcagContrastRatio(with:)``. The ratio ranges from `1`, for two colors
+with the same luminance, to `21`, for black and white. Compare it with ``WCAGContrastRatio/accessibilityText`` or
+``WCAGContrastRatio/accessibilityNonText`` to determine whether the colors meet the requirements of WCAG 2.2 at level
+AA.
 
 ## Topics
 
@@ -61,3 +66,4 @@ the relative luminance of two colors to calculate the contrast ratio between the
 ### Measurements
 
 - ``OKLabColorDifference``
+- ``WCAGContrastRatio``

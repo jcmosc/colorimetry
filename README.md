@@ -1,7 +1,7 @@
 # Colorimetry
 
 Colorimetry is a Swift package for working with colors in the OkLCh, sRGB, and Display P3 color spaces. Use it to
-convert colors between color spaces, map them into a gamut, and measure their difference and luminance.
+convert colors between color spaces, map them into a gamut, and measure their difference, luminance, and contrast.
 
 When you convert a color that's outside the gamut of its new color space, Colorimetry reduces the color's chroma to
 bring it into gamut. Conversions and gamut mapping produce the same results as
@@ -28,6 +28,9 @@ let isNoticeable = OKLCHColor(srgb).oklabDifference(from: color) >= .justNoticea
 
 // Get the luminance of the color relative to white.
 let luminance = srgb.relativeLuminance
+
+// Check whether the color has enough contrast for text on a white background, as specified in WCAG 2.2 at level AA.
+let hasEnoughContrast = srgb.wcagContrastRatio(with: SRGBColor(red: 1, green: 1, blue: 1)) >= .accessibilityText
 ```
 
 ## Adding Colorimetry as a Dependency
